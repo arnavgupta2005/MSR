@@ -208,8 +208,7 @@ public class AdminImportController : ControllerBase
     {
         "Sprint", "Name", "Working Days", "Capacity", "Average velocity", "Assigned Points",
         "Delivered Points", "Observations", "Rollover Points", "Rollovers", "Iterations", "Product",
-        "Dip1(headcount)", "Dip2(Completion)", "Dip3(Rollovers)",
-        "Dip4(planned items/Delivered Items)", "Dip5(Assigned/Delivered Points/Velocity)"
+        "Dip1(headcount)", "Dip2(Rollovers)"
     };
 
     // Feature Release columns expected by the importer (required + optional, in order).

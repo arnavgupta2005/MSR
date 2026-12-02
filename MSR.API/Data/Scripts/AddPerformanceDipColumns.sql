@@ -14,11 +14,5 @@ IF COL_LENGTH('dbo.SprintPerformance', 'Dip5AssignedDeliveredPointsVelocity') IS
 
 IF COL_LENGTH('dbo.QAPerformance', 'Dip1Headcount') IS NULL
     ALTER TABLE dbo.QAPerformance ADD Dip1Headcount nvarchar(max) NULL;
-IF COL_LENGTH('dbo.QAPerformance', 'Dip2Completion') IS NULL
-    ALTER TABLE dbo.QAPerformance ADD Dip2Completion nvarchar(max) NULL;
-IF COL_LENGTH('dbo.QAPerformance', 'Dip3Rollovers') IS NULL
-    ALTER TABLE dbo.QAPerformance ADD Dip3Rollovers nvarchar(max) NULL;
-IF COL_LENGTH('dbo.QAPerformance', 'Dip4PlannedItemsDeliveredItems') IS NULL
-    ALTER TABLE dbo.QAPerformance ADD Dip4PlannedItemsDeliveredItems nvarchar(max) NULL;
-IF COL_LENGTH('dbo.QAPerformance', 'Dip5AssignedDeliveredPointsVelocity') IS NULL
-    ALTER TABLE dbo.QAPerformance ADD Dip5AssignedDeliveredPointsVelocity nvarchar(max) NULL;
+IF COL_LENGTH('dbo.QAPerformance', 'Dip2Rollovers') IS NULL
+    ALTER TABLE dbo.QAPerformance ADD Dip2Rollovers nvarchar(max) NULL;

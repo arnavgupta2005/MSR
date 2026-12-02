@@ -26,10 +26,7 @@ namespace MSR.API.Services
         private const string ColName = "name";
         private const string ColProduct = "product";
         private const string ColDip1 = "dip1(headcount)";
-        private const string ColDip2 = "dip2(completion)";
-        private const string ColDip3 = "dip3(rollovers)";
-        private const string ColDip4 = "dip4(planned items/delivered items)";
-        private const string ColDip5 = "dip5(assigned/delivered points/velocity)";
+        private const string ColDip2 = "dip2(rollovers)";
 
         // ---- Integer metric columns: canonical header, display name, setter ----
         private static readonly (string Canonical, string Display, Action<QAPerformance, int> Set)[] IntColumns =
@@ -54,10 +51,7 @@ namespace MSR.API.Services
         private static readonly (string Canonical, string Display, Action<QAPerformance, string?> Set)[] DipColumns =
         {
             (ColDip1, "Dip1(headcount)", (e, v) => e.Dip1Headcount = v),
-            (ColDip2, "Dip2(Completion)", (e, v) => e.Dip2Completion = v),
-            (ColDip3, "Dip3(Rollovers)", (e, v) => e.Dip3Rollovers = v),
-            (ColDip4, "Dip4(planned items/Delivered Items)", (e, v) => e.Dip4PlannedItemsDeliveredItems = v),
-            (ColDip5, "Dip5(Assigned/Delivered Points/Velocity)", (e, v) => e.Dip5AssignedDeliveredPointsVelocity = v),
+            (ColDip2, "Dip2(Rollovers)", (e, v) => e.Dip2Rollovers = v),
         };
 
         public async Task<ImportPreviewDto> ValidateAsync(Stream stream, string fileName)
@@ -515,27 +509,18 @@ namespace MSR.API.Services
         private sealed class DipValues
         {
             public string? Dip1Headcount { get; init; }
-            public string? Dip2Completion { get; init; }
-            public string? Dip3Rollovers { get; init; }
-            public string? Dip4PlannedItemsDeliveredItems { get; init; }
-            public string? Dip5AssignedDeliveredPointsVelocity { get; init; }
+            public string? Dip2Rollovers { get; init; }
 
             public static DipValues FromRow(ExcelRow row) => new()
             {
                 Dip1Headcount = row.Get(ColDip1),
-                Dip2Completion = row.Get(ColDip2),
-                Dip3Rollovers = row.Get(ColDip3),
-                Dip4PlannedItemsDeliveredItems = row.Get(ColDip4),
-                Dip5AssignedDeliveredPointsVelocity = row.Get(ColDip5),
+                Dip2Rollovers = row.Get(ColDip2),
             };
 
             public void ApplyTo(QAPerformance entity)
             {
                 entity.Dip1Headcount = Dip1Headcount;
-                entity.Dip2Completion = Dip2Completion;
-                entity.Dip3Rollovers = Dip3Rollovers;
-                entity.Dip4PlannedItemsDeliveredItems = Dip4PlannedItemsDeliveredItems;
-                entity.Dip5AssignedDeliveredPointsVelocity = Dip5AssignedDeliveredPointsVelocity;
+                entity.Dip2Rollovers = Dip2Rollovers;
             }
         }
 

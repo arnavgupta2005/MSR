@@ -217,7 +217,7 @@ export class QaDashboardComponent implements OnInit, OnDestroy {
         options: buildLineChart(
           categories.map(c => `Sprint ${c}`),
           [{ name: 'Rollover Points', data }],
-          ['#0ea5b5'], 240, 'Sum of Rollover Points'
+          ['#0ea5b5'], 240, 'Sum of Rollover Points', undefined, undefined, true
         )
       };
       this.cdr.markForCheck();
@@ -275,7 +275,10 @@ export class QaDashboardComponent implements OnInit, OnDestroy {
           [{ name: 'QA Headcount', data: sprintNumbers.map(sprintNumber => headcountBySprint.get(sprintNumber)?.size ?? 0) }],
           [SERIES_COLORS[0]],
           280,
-          'Headcount'
+          'Headcount',
+          undefined,
+          undefined,
+          true
         )
       };
       this.cdr.markForCheck();
@@ -336,7 +339,7 @@ export class QaDashboardComponent implements OnInit, OnDestroy {
             { name: 'Iteration 0', data: rows.map(row => row.iteration0) },
             { name: 'Iteration 1', data: rows.map(row => row.iteration1) },
             { name: 'Iteration 2', data: rows.map(row => row.iteration2) },
-            { name: 'Others', data: rows.map(row => row.others) }
+            { name: 'More than 2 iterations', data: rows.map(row => row.others) }
           ],
           [SERIES_COLORS[0], SERIES_COLORS[1], SERIES_COLORS[2], SERIES_COLORS[3]],
           320,

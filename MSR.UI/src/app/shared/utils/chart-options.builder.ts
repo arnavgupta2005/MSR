@@ -137,8 +137,31 @@ export function buildLineChart(
   height = 240,
   yAxisTitle = '',
   productName?: string,
-  dipBySprint?: Record<string, DipTooltipEntry[]>
+  dipBySprint?: Record<string, DipTooltipEntry[]>,
+  integerYAxis = false
 ): ChartOptions {
+  const yAxis = integerYAxis
+    ? (() => {
+        const values = series.flatMap(item => item.data).filter((value): value is number => value !== null);
+        const dataMin = values.length ? Math.floor(Math.min(...values)) : 0;
+        const dataMax = values.length ? Math.ceil(Math.max(...values)) : 1;
+        const min = Math.max(0, dataMin === dataMax ? dataMin - 1 : dataMin);
+        const max = dataMin === dataMax ? dataMax + 1 : dataMax;
+
+        return {
+          ...yTitle(yAxisTitle),
+          min,
+          max,
+          tickAmount: max - min,
+          decimalsInFloat: 0,
+          labels: {
+            ...baseAxisStyle.labels,
+            formatter: (value: number) => `${Math.round(value)}`
+          }
+        };
+      })()
+    : yAxisTitle ? yTitle(yAxisTitle) : { ...baseAxisStyle };
+
   return {
     series,
     chart: baseChart(height, 'line'),
@@ -147,7 +170,7 @@ export function buildLineChart(
     markers: { size: 4, strokeWidth: 0, hover: { size: 6 } },
     dataLabels: { enabled: false },
     xaxis: { categories, ...baseAxisStyle, axisBorder: { color: GRID_COLOR }, axisTicks: { color: GRID_COLOR } },
-    yaxis: yAxisTitle ? yTitle(yAxisTitle) : { ...baseAxisStyle },
+    yaxis: yAxis,
     grid: baseGrid,
     legend: { ...baseLegend, show: series.length > 1 },
     tooltip: productName || dipBySprint

@@ -122,7 +122,7 @@ namespace MSR.API.Services
                     SprintId = g.Key.SprintId,
                     SprintNumber = g.Key.SprintNumber,
                     ProductAreaId = filter.ProductAreaId,
-                    Velocity = g.Sum(x => x.ActualVelocity ?? 0),
+                    Velocity = g.Sum(x => x.Velocity ?? 0),
                     AssignedPoints = g.Sum(x => x.AssignedPoints ?? 0),
                     DeliveredPoints = g.Sum(x => x.DeliveredPoints ?? 0),
                     PlannedItems = g.Sum(x => x.PlannedItems ?? 0),

@@ -391,7 +391,7 @@ export class DevelopmentDashboardComponent implements OnInit, OnDestroy {
         options: buildLineChart(
           categories,
           [
-            { name: 'Velocity', data: sorted.map(row => row.velocity) },
+            { name: 'Average Velocity', data: sorted.map(row => row.velocity) },
             { name: 'Assigned Points', data: sorted.map(row => row.assignedPoints) },
             { name: 'Delivered Points', data: sorted.map(row => row.deliveredPoints) }
           ],

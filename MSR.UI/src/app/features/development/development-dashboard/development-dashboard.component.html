@@ -122,7 +122,7 @@
 
       <!-- 4. Velocity vs Assigned Points vs Delivered Points -->
       <div id="chart-velocity" class="span-12">
-        <app-chart-card class="span-12" [index]="4" title="Velocity vs Assigned Points vs Delivered Points Across Sprints"
+        <app-chart-card class="span-12" [index]="4" title="Average Velocity vs Assigned Points vs Delivered Points Across Sprints"
           [state]="velocityAssignedDeliveredTrend.state" [options]="velocityAssignedDeliveredTrend.options" [chartHeight]="260"
           [viewEnabled]="true" [exportContext]="selectedProductNames" (retry)="loadKpiCharts()"></app-chart-card>
       </div>

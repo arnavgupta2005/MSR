@@ -18,10 +18,11 @@ namespace MSR.API.Services
             SprintKpiFilterDto filter)
         {
             var query = _context.SprintPerformances
-    .AsNoTracking()
-    .Where(x =>
-        x.ProductAreaId == filter.ProductAreaId &&
-        filter.SprintIds.Contains(x.SprintId));
+                .AsNoTracking()
+                .Include(x => x.Employee)
+                .Where(x =>
+                    x.ProductAreaId == filter.ProductAreaId &&
+                    filter.SprintIds.Contains(x.SprintId));
 
             var data = await query.ToListAsync();
 
@@ -51,7 +52,7 @@ namespace MSR.API.Services
             var rolloverPoints = data.Sum(x => x.RolloverPoints ?? 0);
             var plannedItems = data.Sum(x => x.PlannedItems ?? 0);
             var deliveredItems = data.Sum(x => x.DeliveredItems ?? 0);
-            var headcount = data.Select(x => x.EmployeeId).Distinct().Count();
+            var headcount = CountDistinctEmployees(data, x => x.Employee?.EmployeeName, x => x.EmployeeId);
 
             var completionPercentage = assignedPoints == 0
                 ? 0
@@ -179,15 +180,19 @@ namespace MSR.API.Services
         public async Task<List<TeamVelocityHeadcountDto>> GetActualVelocityVsHeadcountAsync(
     SprintPerformanceFilterDto filter)
         {
-            var data = await _context.SprintPerformances
+            var rows = await _context.SprintPerformances
                 .AsNoTracking()
                 .Include(x => x.Sprint)
                 .Include(x => x.Team)
+                .Include(x => x.Employee)
                 .Where(x =>
                     x.ProductAreaId == filter.ProductAreaId &&
                     x.Sprint != null &&
                     x.Team != null &&
                     filter.SprintNumbers.Contains(x.Sprint.SprintNumber))
+                .ToListAsync();
+
+            var data = rows
                 .GroupBy(x => new
                 {
                     x.TeamId,
@@ -195,20 +200,20 @@ namespace MSR.API.Services
                     x.SprintId,
                     x.Sprint!.SprintNumber
                 })
-                .Select(g => new TeamVelocityHeadcountDto
+                .Select(group => new TeamVelocityHeadcountDto
                 {
-                    TeamId = g.Key.TeamId,
-                    TeamName = g.Key.TeamName,
-                    SprintId = g.Key.SprintId,
-                    SprintNumber = g.Key.SprintNumber,
+                    TeamId = group.Key.TeamId,
+                    TeamName = group.Key.TeamName,
+                    SprintId = group.Key.SprintId,
+                    SprintNumber = group.Key.SprintNumber,
                     ProductAreaId = filter.ProductAreaId,
-                    ActualVelocity = g.Sum(x => x.ActualVelocity ?? 0),
-                    Headcount = g.Select(x => x.EmployeeId).Distinct().Count(),
-                    Dip1Headcount = g.Min(x => x.Dip1Headcount)
+                    ActualVelocity = group.Sum(x => x.ActualVelocity ?? 0),
+                    Headcount = CountDistinctEmployees(group, x => x.Employee?.EmployeeName, x => x.EmployeeId),
+                    Dip1Headcount = group.Min(x => x.Dip1Headcount)
                 })
                 .OrderBy(x => x.SprintNumber)
                 .ThenBy(x => x.TeamName)
-                .ToListAsync();
+                .ToList();
 
             return data;
         }
@@ -430,6 +435,34 @@ namespace MSR.API.Services
             2
         )
             }).ToList();
+        }
+
+        private static int CountDistinctEmployees<T>(
+            IEnumerable<T> rows,
+            Func<T, string?> employeeNameSelector,
+            Func<T, int> employeeIdSelector)
+        {
+            return rows
+                .Select(row =>
+                {
+                    var normalizedName = NormalizeEmployeeName(employeeNameSelector(row));
+                    return normalizedName.Length > 0
+                        ? $"name:{normalizedName}"
+                        : $"id:{employeeIdSelector(row)}";
+                })
+                .Distinct(StringComparer.Ordinal)
+                .Count();
+        }
+
+        private static string NormalizeEmployeeName(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            return string.Join(" ", value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+                .ToLowerInvariant();
         }
 
     }

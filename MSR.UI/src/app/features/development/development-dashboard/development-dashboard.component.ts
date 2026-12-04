@@ -729,11 +729,16 @@ export class DevelopmentDashboardComponent implements OnInit, OnDestroy {
         return;
       }
         const colors = [SERIES_COLORS[0], SERIES_COLORS[2], SERIES_COLORS[4]];
-        const grouped = panelsByGroup(rows, r => r.employeeName, [
-          { name: 'Delivered Points', value: r => r.actualVelocity },
-          { name: 'Assigned Points', value: r => r.assignedPoints },
-          { name: 'Trailing Velocity', value: r => r.trailingVelocity }
-        ]);
+        const grouped = panelsByGroup(
+          rows,
+          r => this.getEmployeeDisplayName(r.employeeName),
+          [
+            { name: 'Delivered Points', value: r => r.actualVelocity },
+            { name: 'Assigned Points', value: r => r.assignedPoints },
+            { name: 'Trailing Velocity', value: r => r.trailingVelocity }
+          ],
+          { groupIdentity: r => this.getEmployeeIdentity(r.employeeName) }
+        );
         this.resourceVelocity = {
           state: 'ready',
           legend: [
@@ -787,9 +792,12 @@ export class DevelopmentDashboardComponent implements OnInit, OnDestroy {
     const teamRows = this.resourceCompletionRows.filter(
       row => row.teamId === this.selectedResourceCompletionTeamId
     );
-    const grouped = panelsByGroup(teamRows, row => row.employeeName, [
-      { name: 'Completion %', value: row => Math.round(row.completionPercentage * 100) / 100 }
-    ]);
+    const grouped = panelsByGroup(
+      teamRows,
+      row => this.getEmployeeDisplayName(row.employeeName),
+      [{ name: 'Completion %', value: row => Math.round(row.completionPercentage * 100) / 100 }],
+      { groupIdentity: row => this.getEmployeeIdentity(row.employeeName) }
+    );
     this.resourceCompletion = {
       state: grouped.length ? 'ready' : 'empty',
       legend: [{ name: 'Completion %', color: SERIES_COLORS[4] }],
@@ -1003,6 +1011,15 @@ export class DevelopmentDashboardComponent implements OnInit, OnDestroy {
       return false;
     }
     return a.every((value, index) => value === b[index]);
+  }
+
+  private getEmployeeDisplayName(value: string | null | undefined): string {
+    const words = (value ?? '').trim().split(/\s+/).filter(Boolean);
+    return words.length === 0 ? 'Unknown Employee' : words.join(' ');
+  }
+
+  private getEmployeeIdentity(value: string | null | undefined): string {
+    return this.getEmployeeDisplayName(value).toLocaleLowerCase();
   }
 }
 

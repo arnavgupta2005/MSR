@@ -113,11 +113,24 @@ export function multiSeriesBySprint<T extends { sprintNumber: number }>(
 export function panelsByGroup<T extends { sprintNumber: number }>(
   rows: T[],
   groupKey: (r: T) => string,
-  metrics: { name: string; value: (r: T) => number }[]
+  metrics: { name: string; value: (r: T) => number }[],
+  options?: { groupIdentity?: (r: T) => string }
 ): { group: string; sprints: number[]; series: Series[] }[] {
-  const groups = Array.from(new Set(rows.map(groupKey)));
-  return groups.map(g => {
-    const gRows = rows.filter(r => groupKey(r) === g);
+  const identity = options?.groupIdentity ?? groupKey;
+  const groupedRows = new Map<string, T[]>();
+
+  for (const row of rows) {
+    const key = identity(row);
+    const existing = groupedRows.get(key);
+    if (existing) {
+      existing.push(row);
+      continue;
+    }
+    groupedRows.set(key, [row]);
+  }
+
+  return Array.from(groupedRows.values()).map(gRows => {
+    const group = groupKey(gRows[0]);
     const sprints = distinctSprints(gRows);
     const series: Series[] = metrics.map(m => ({
       name: m.name,
@@ -126,7 +139,7 @@ export function panelsByGroup<T extends { sprintNumber: number }>(
         return row ? m.value(row) : null;
       })
     }));
-    return { group: g, sprints, series };
+    return { group, sprints, series };
   });
 }
 

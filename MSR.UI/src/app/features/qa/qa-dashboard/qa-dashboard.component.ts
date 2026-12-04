@@ -278,6 +278,7 @@ export class QaDashboardComponent implements OnInit, OnDestroy {
           'Headcount',
           undefined,
           undefined,
+          true,
           true
         )
       };

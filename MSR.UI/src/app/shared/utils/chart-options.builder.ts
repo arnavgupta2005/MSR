@@ -138,14 +138,17 @@ export function buildLineChart(
   yAxisTitle = '',
   productName?: string,
   dipBySprint?: Record<string, DipTooltipEntry[]>,
-  integerYAxis = false
+  integerYAxis = false,
+  startYAxisAtZero = false
 ): ChartOptions {
   const yAxis = integerYAxis
     ? (() => {
         const values = series.flatMap(item => item.data).filter((value): value is number => value !== null);
         const dataMin = values.length ? Math.floor(Math.min(...values)) : 0;
         const dataMax = values.length ? Math.ceil(Math.max(...values)) : 1;
-        const min = Math.max(0, dataMin === dataMax ? dataMin - 1 : dataMin);
+        const min = startYAxisAtZero
+          ? 0
+          : Math.max(0, dataMin === dataMax ? dataMin - 1 : dataMin);
         const max = dataMin === dataMax ? dataMax + 1 : dataMax;
 
         return {
